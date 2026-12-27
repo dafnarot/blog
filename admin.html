@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ניהול הבלוג | דפנה רוט - הוראה חכמה בעידן ה-AI</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#26286E">
+<link rel="icon" href="./logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+
+<header class="adm-header">
+  <div class="adm-wrap adm-header-in">
+    <div class="adm-brand">
+      <img class="adm-logo" src="./logo.jpg" alt="הלוגו של דפנה רוט" width="46" height="46">
+      <div>
+        <h1>ניהול הבלוג של דפנה</h1>
+        <p>דפנה רוט · הוראה חכמה בעידן ה-AI</p>
+      </div>
+    </div>
+    <div class="adm-header-actions">
+      <a class="btn-ghost" href="./" target="_blank" rel="noopener">👀 צפייה בבלוג</a>
+      <button type="button" id="headerLogout" class="btn-ghost btn-ghost-warn" hidden>התנתקות</button>
+    </div>
+  </div>
+</header>
+
+<main class="adm-wrap adm-main">
+  <!-- ========== LOGIN SCREEN ========== -->
+  <section id="loginView" class="login-shell">
+    <div class="card login-card">
+      <div class="login-hero">
+        <img class="login-logo" src="./logo.jpg" alt="דפנה רוט" width="76" height="76">
+        <h2>כניסה לניהול הבלוג ✨</h2>
+        <p class="muted">המפתח נשמר אך ורק בדפדפן במכשיר שלך, ומאפשר לך לפרסם פוסטים, תמונות, סרטונים ומתנות ישירות לבלוג.</p>
+      </div>
+
+      <form id="loginForm" class="stack">
+        <label class="field">
+          <span>מפתח גישה מ-GitHub (Personal Access Token)</span>
+          <div class="pw-wrap">
+            <input id="tokenInput" type="password" dir="ltr" placeholder="github_pat_..." autocomplete="off" spellcheck="false" required>
+            <button type="button" id="toggleTokenVis" class="icon-btn" aria-label="הצגת או הסתרת המפתח">👁️</button>
+          </div>
+        </label>
+
+        <div id="loginError" class="alert alert-err" hidden></div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-lg">🔓 התחברות לניהול הבלוג</button>
+
+        <details class="repo-details">
+          <summary>⚙️ הגדרות מאגר GitHub (<span id="loginRepoSummary" dir="ltr">dafnarot/blog</span>)</summary>
+          <div class="grid-3 repo-fields">
+            <label class="field">
+              <span>שם משתמש (Owner)</span>
+              <input id="loginOwner" type="text" dir="ltr" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>שם מאגר (Repo)</span>
+              <input id="loginRepo" type="text" dir="ltr" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>ענף (Branch)</span>
+              <input id="loginBranch" type="text" dir="ltr" autocomplete="off">
+            </label>
+          </div>
+        </details>
+      </form>
+    </div>
+
+    <div class="card guide-card">
+      <h3>איך יוצרים מפתח גישה ב-3 צעדים פשוטים?</h3>
+      <ol class="steps">
+        <li>
+          <strong>פותחים את דף המפתחות ב-GitHub</strong>
+          <p>לחצי על הכפתור למטה (אם תתבקשי, התחברי לחשבון GitHub שלך).</p>
+        </li>
+        <li>
+          <strong>נותנים הרשאה רק למאגר של הבלוג</strong>
+          <p>תני שם (למשל <code dir="ltr">blog-admin</code>), בחרי תוקף (למשל שנה), תחת <b dir="ltr">Repository access</b> בחרי <b dir="ltr">Only select repositories</b> ובחרי את <code id="guideRepoName" dir="ltr">blog</code>, ותחת <b dir="ltr">Repository permissions</b> שני את <b dir="ltr">Contents</b> ל-<b dir="ltr">Read and write</b>.</p>
+        </li>
+        <li>
+          <strong>מעתיקים ומדביקים כאן</strong>
+          <p>לחצי <b>Generate token</b>, העתיקי את המפתח שמתחיל ב-<code dir="ltr">github_pat_</code> והדביקי אותו למעלה.</p>
+        </li>
+      </ol>
+      <a class="btn btn-teal btn-full" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">🔑 יצירת מפתח גישה חדש ב-GitHub ↗</a>
+    </div>
+  </section>
+
+  <!-- ========== DASHBOARD ========== -->
+  <section id="dashView" hidden>
+    <nav class="tabs" role="tablist" aria-label="אזורי ניהול">
+      <button type="button" class="tab" role="tab" data-tab="editor" aria-selected="true" id="tabBtnEditor">✍️ פוסט חדש</button>
+      <button type="button" class="tab" role="tab" data-tab="posts" aria-selected="false">📚 פוסטים <span class="pill" id="badgePosts">0</span></button>
+      <button type="button" class="tab" role="tab" data-tab="cats" aria-selected="false">🏷️ קטגוריות <span class="pill" id="badgeCats">0</span></button>
+      <button type="button" class="tab" role="tab" data-tab="gifts" aria-selected="false">🎁 מתנות <span class="pill" id="badgeGifts">0</span></button>
+      <button type="button" class="tab" role="tab" data-tab="settings" aria-selected="false">⚙️ גיבוי והגדרות</button>
+    </nav>
+
+    <div id="publishSuccess" class="alert alert-ok success-banner" hidden>
+      <div class="success-text">
+        <strong id="successTitle">🎉 הפוסט פורסם בהצלחה!</strong>
+        <p id="successSub">השינוי נשמר ב-GitHub. הבלוג יתעדכן אוטומטית תוך כ-30–60 שניות.</p>
+      </div>
+      <div class="success-actions">
+        <a id="successLink" class="btn btn-primary btn-sm" href="./" target="_blank" rel="noopener">👀 לפתיחת הפוסט</a>
+        <button type="button" id="successNewBtn" class="btn btn-outline btn-sm">✍️ פוסט חדש</button>
+        <button type="button" id="successCloseBtn" class="icon-btn" aria-label="סגירה">✕</button>
+      </div>
+    </div>
+
+    <!-- ===== TAB 1: POST EDITOR ===== -->
+    <section id="panel-editor" class="panel" role="tabpanel">
+      <div id="editingBar" class="editing-bar" hidden>
+        <span id="editingLabel">✏️ עריכת פוסט</span>
+        <button type="button" id="cancelEditBtn" class="btn btn-outline btn-sm">✕ חזרה לפוסט חדש</button>
+      </div>
+
+      <div class="editor-grid">
+        <form id="postForm" class="card stack">
+          <div class="field-row">
+            <label class="field flex-1">
+              <span>כותרת הפוסט (אופציונלי — מופיעה מודגשת בראש הפוסט)</span>
+              <input id="pTitle" type="text" placeholder="למשל: רעיון מדליק לפעילות בכיתה עם AI 💡">
+            </label>
+          </div>
+
+          <div class="field">
+            <div class="label-bar">
+              <label for="pBody">תוכן הפוסט *</label>
+              <div class="fmt-bar" aria-label="עיצוב טקסט">
+                <button type="button" class="fmt-btn" data-fmt="bold" title="מודגש"><b>B</b></button>
+                <button type="button" class="fmt-btn" data-fmt="italic" title="נטוי"><i>I</i></button>
+                <button type="button" class="fmt-btn" data-fmt="link" title="הוספת קישור">🔗 קישור</button>
+              </div>
+            </div>
+            <textarea id="pBody" rows="8" placeholder="כתבי כאן את הפוסט שלך… קישורים שתדביקי יהפכו אוטומטית ללחיצים." required></textarea>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>תאריך הפוסט</span>
+              <input id="pDate" type="date" required>
+            </label>
+            <div class="field">
+              <span>אפשרויות תצוגה</span>
+              <div class="toggle-pills">
+                <label class="chk-pill"><input id="pPinned" type="checkbox"><span>📌 נעיצה לראש הבלוג</span></label>
+                <label class="chk-pill"><input id="pHidden" type="checkbox"><span>🙈 הסתר מהבלוג</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>קטגוריות (בחרי אחת או יותר)</span>
+            <div id="pCatChips" class="chip-grid"></div>
+          </div>
+
+          <div class="subcard">
+            <p class="subcard-title">🔗 קישור חיצוני בולט (אופציונלי)</p>
+            <div class="grid-2">
+              <label class="field">
+                <span>כתובת הקישור (URL)</span>
+                <input id="pLink" type="url" dir="ltr" placeholder="https://...">
+              </label>
+              <label class="field">
+                <span>טקסט על הכפתור</span>
+                <input id="pLinkLabel" type="text" placeholder="למשל: לפתיחת הפעילות">
+              </label>
+            </div>
+          </div>
+
+          <!-- IMAGES -->
+          <div class="subcard">
+            <div class="subcard-head">
+              <p class="subcard-title">📷 תמונות בפוסט</p>
+              <span class="hint">דחיסה אוטומטית + תמונה ממוזערת</span>
+            </div>
+            <label class="upload-box" for="imgInput">
+              <input id="imgInput" type="file" accept="image/*" multiple hidden>
+              <span class="upload-ic">📷</span>
+              <strong>בחירת תמונות מהמכשיר</strong>
+              <small>אפשר לבחור תמונה אחת או כמה יחד · גודל מותאם אוטומטית לנייד</small>
+            </label>
+            <div id="imgList" class="media-grid"></div>
+          </div>
+
+          <!-- VIDEO -->
+          <div class="subcard">
+            <div class="subcard-head">
+              <p class="subcard-title">🎬 סרטון (אופציונלי)</p>
+              <span class="hint">MP4 / MOV עד 20MB</span>
+            </div>
+            <label class="upload-box upload-box-sm" for="vidInput">
+              <input id="vidInput" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" hidden>
+              <span class="upload-ic">🎬</span>
+              <strong>בחירת סרטון מהמכשיר</strong>
+              <small>שומר אוטומטית גם תמונת שער (Poster) מהסרטון</small>
+            </label>
+            <div id="vidWarn" class="alert alert-warn" hidden></div>
+            <div id="vidList" class="vid-list"></div>
+          </div>
+
+          <!-- GIFT -->
+          <div class="subcard gift-subcard">
+            <label class="switch-row">
+              <input id="pHasGift" type="checkbox">
+              <span class="switch-ui"></span>
+              <span class="switch-label">🎁 יש מתנה בפוסט? (כולל טופס רב מסר + הורדה מיידית)</span>
+            </label>
+            <div id="giftFields" class="stack" hidden>
+              <label class="field">
+                <span>שם המתנה (מופיע בכותרת חלון המתנה)</span>
+                <input id="pGiftName" type="text" placeholder="למשל: מדריך קנבה למורים">
+              </label>
+              <div class="field">
+                <span>קישורי ההורדה למתנה (נשמרים אוטומטית ב-gifts.json)</span>
+                <div id="pGiftLinks" class="gift-links-list"></div>
+                <button type="button" id="addPostGiftLink" class="btn btn-outline btn-sm">+ הוספת קישור נוסף למתנה</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="formError" class="alert alert-err" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" id="publishBtn" class="btn btn-primary btn-lg flex-1">🚀 פרסם לבלוג</button>
+            <button type="button" id="resetFormBtn" class="btn btn-outline">ניקוי טופס</button>
+          </div>
+        </form>
+
+        <!-- LIVE PREVIEW -->
+        <aside class="preview-col">
+          <div class="preview-sticky">
+            <div class="preview-head">
+              <h3>👁️ תצוגה מקדימה בבלוג</h3>
+              <span class="hint">כך הפוסט ייראה למורים</span>
+            </div>
+            <div id="livePreview" class="preview-stage"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== TAB 2: POSTS MANAGEMENT ===== -->
+    <section id="panel-posts" class="panel" role="tabpanel" hidden>
+      <div class="card stack">
+        <div class="toolbar">
+          <label class="search-box">
+            <span aria-hidden="true">🔍</span>
+            <input id="postsSearch" type="search" placeholder="חיפוש לפי מילה, נושא או מספר פוסט…">
+          </label>
+          <select id="postsCatFilter" class="select-ctrl" aria-label="סינון לפי קטגוריה">
+            <option value="">כל הקטגוריות</option>
+          </select>
+        </div>
+        <div class="filter-pills" id="postsStatusPills">
+          <button type="button" class="fpill active" data-filter="all">הכל</button>
+          <button type="button" class="fpill" data-filter="visible">מוצגים</button>
+          <button type="button" class="fpill" data-filter="pinned">📌 נעוצים</button>
+          <button type="button" class="fpill" data-filter="hidden">🙈 מוסתרים</button>
+          <button type="button" class="fpill" data-filter="gift">🎁 עם מתנה</button>
+        </div>
+        <p id="postsCount" class="muted count-line"></p>
+        <div id="postsList" class="admin-list"></div>
+        <button type="button" id="postsMoreBtn" class="btn btn-outline btn-full" hidden>הצגת פוסטים נוספים</button>
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: CATEGORIES MANAGEMENT ===== -->
+    <section id="panel-cats" class="panel" role="tabpanel" hidden>
+      <div class="card stack">
+        <div class="sec-head">
+          <div>
+            <h2>🏷️ ניהול קטגוריות</h2>
+            <p class="muted">הוספה, עריכת שם, שינוי סדר או מחיקה של קטגוריות בבלוג.</p>
+          </div>
+          <button type="button" id="openNewCatBtn" class="btn btn-primary btn-sm">+ קטגוריה חדשה</button>
+        </div>
+
+        <div id="catOrderBar" class="alert alert-info" hidden>
+          <span>שינית את סדר הקטגוריות — לחצי שמירה כדי לעדכן בבלוג.</span>
+          <button type="button" id="saveCatOrderBtn" class="btn btn-primary btn-sm">💾 שמירת סדר ל-GitHub</button>
+        </div>
+
+        <form id="catForm" class="subcard stack" hidden>
+          <h3 id="catFormTitle">קטגוריה חדשה</h3>
+          <input id="catOrigKey" type="hidden">
+          <div class="grid-3">
+            <label class="field">
+              <span>אימוג'י</span>
+              <input id="catEmoji" type="text" placeholder="✨" required>
+            </label>
+            <label class="field">
+              <span>שם הקטגוריה בעברית *</span>
+              <input id="catName" type="text" placeholder="למשל: הערכה ומשוב" required>
+            </label>
+            <label class="field">
+              <span>מזהה באנגלית (key)</span>
+              <input id="catKey" type="text" dir="ltr" placeholder="assessment">
+            </label>
+          </div>
+          <label class="field">
+            <span>תיאור קצר</span>
+            <input id="catDesc" type="text" placeholder="תיאור שמופיע על כרטיס הקטגוריה בבלוג">
+          </label>
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary btn-sm">💾 שמירה ל-GitHub</button>
+            <button type="button" id="cancelCatBtn" class="btn btn-outline btn-sm">ביטול</button>
+          </div>
+        </form>
+
+        <div id="catsList" class="admin-list"></div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 4: GIFTS MANAGEMENT ===== -->
+    <section id="panel-gifts" class="panel" role="tabpanel" hidden>
+      <div class="card stack">
+        <div class="sec-head">
+          <div>
+            <h2>🎁 ניהול מתנות (gifts.json)</h2>
+            <p class="muted">קישורי ההורדה המיידית שנפתחים אוטומטית למורים אחרי הרשמה בטופס רב מסר.</p>
+          </div>
+          <button type="button" id="openNewGiftBtn" class="btn btn-primary btn-sm">+ מתנה חדשה</button>
+        </div>
+
+        <form id="giftForm" class="subcard stack" hidden>
+          <h3 id="giftFormTitle">מתנה חדשה</h3>
+          <input id="giftOrigName" type="hidden">
+          <label class="field">
+            <span>שם המתנה (חייב להתאים לשם המתנה בפוסט) *</span>
+            <input id="giftNameInput" type="text" placeholder="למשל: מדריך AI למורים" required>
+          </label>
+          <div class="field">
+            <span>קישורי ההורדה</span>
+            <div id="giftFormLinks" class="gift-links-list"></div>
+            <button type="button" id="addGiftFormLink" class="btn btn-outline btn-sm">+ הוספת קישור נוסף</button>
+          </div>
+          <div class="row-actions">
+            <button type="submit" class="btn btn-primary btn-sm">💾 שמירה ל-GitHub</button>
+            <button type="button" id="cancelGiftBtn" class="btn btn-outline btn-sm">ביטול</button>
+          </div>
+        </form>
+
+        <div id="giftsList" class="admin-list"></div>
+
+        <details id="unlinkedGiftsWrap" class="repo-details">
+          <summary>📌 פוסטים עם מתנה שעדיין ללא קישור הורדה מיידית (<span id="unlinkedGiftsCount">0</span>)</summary>
+          <div id="unlinkedGiftsList" class="unlinked-list"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== TAB 5: SETTINGS & BACKUP ===== -->
+    <section id="panel-settings" class="panel" role="tabpanel" hidden>
+      <div class="settings-grid">
+        <div class="card stack">
+          <h2>💾 גיבוי הבלוג בקליק</h2>
+          <p class="muted">הורידי עותק עדכני של קובצי הנתונים למחשב או לנייד בכל רגע.</p>
+          <div class="backup-btns">
+            <button type="button" id="dlPostsBtn" class="btn btn-teal">⬇️ הורדת posts.json</button>
+            <button type="button" id="dlGiftsBtn" class="btn btn-outline">⬇️ הורדת gifts.json</button>
+          </div>
+          <p id="backupMeta" class="muted small"></p>
+        </div>
+
+        <div class="card stack">
+          <h2>⚙️ הגדרות חיבור ל-GitHub</h2>
+          <p id="connStatus" class="conn-badge"></p>
+          <form id="settingsForm" class="stack">
+            <div class="grid-3">
+              <label class="field">
+                <span>Owner</span>
+                <input id="setOwner" type="text" dir="ltr" required>
+              </label>
+              <label class="field">
+                <span>Repo</span>
+                <input id="setRepo" type="text" dir="ltr" required>
+              </label>
+              <label class="field">
+                <span>Branch</span>
+                <input id="setBranch" type="text" dir="ltr" required>
+              </label>
+            </div>
+            <div class="row-actions">
+              <button type="submit" class="btn btn-primary btn-sm">💾 שמירה ובדיקת חיבור</button>
+              <button type="button" id="refreshDataBtn" class="btn btn-outline btn-sm">🔄 רענון נתונים מ-GitHub</button>
+            </div>
+          </form>
+          <hr class="sep">
+          <div>
+            <button type="button" id="settingsLogoutBtn" class="btn btn-danger-outline btn-sm">🚪 התנתקות ומחיקת המפתח מהדפדפן</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="adm-footer">
+  <p>דפנה רוט · הוראה חכמה בעידן ה-AI · תעבדו חכם, לא קשה 💡</p>
+</footer>
+
+<!-- PROGRESS OVERLAY -->
+<div id="progressOverlay" class="modal-backdrop" hidden>
+  <div class="modal-box progress-box" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <h3 id="progressTitle">מפרסם לבלוג…</h3>
+    <p id="progressStep" class="muted">מתחבר ל-GitHub…</p>
+    <div class="prog-track"><div id="progressFill" class="prog-fill"></div></div>
+  </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" hidden>
+  <div class="modal-box">
+    <h3 id="confirmTitle">אישור פעולה</h3>
+    <p id="confirmMsg" class="muted"></p>
+    <div class="modal-actions">
+      <button type="button" id="confirmOkBtn" class="btn btn-danger">אישור</button>
+      <button type="button" id="confirmCancelBtn" class="btn btn-outline">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./config.js"></script>
+<script src="./admin.js"></script>
+</body>
+</html>
