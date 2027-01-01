@@ -268,3 +268,8 @@ html{font-size:109.375%}
 .wrap.results{max-width:940px}
 .hero-v6c .logo{width:114px!important;height:114px!important}
 }
+/* title above the community buttons; visit counter in the footer */
+.hero-v6c .join{margin:18px 0 0;padding:0 14px 6px;text-align:center;font-size:1.1rem;font-weight:700;color:#fff}
+.hero-v6c .join+.hb-groups{margin-top:2px!important}
+.foot .visits{display:table;margin:18px auto 0;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:.85rem;font-weight:600;color:#fff}
+.foot .visits[hidden]{display:none}
